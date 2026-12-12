@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ralph Caps for Men - Online Store</title>
+<style>
+  /* Hover effect for each item */
+.product {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.product img {
+    transition: transform 0.3s ease;
+}
+
+.product:hover img {
+    transform: scale(1.1);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:Arial, sans-serif; background:#f4f4f4; color:#222; line-height:1.5; }
+header { background:#151515; color:#fff; padding:20px; text-align:center; }
+nav { background:#333; padding:10px; text-align:center; position:sticky; top:0; z-index:5; }
+nav a { color:#fff; text-decoration:none; margin:0 10px; display:inline-block; }
+nav a:hover { color:orange; }
+main { width:92%; max-width:1100px; margin:auto; }
+section { padding-top:55px; }
+h2 { text-align:center; margin-bottom:15px; }
+.tools { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+input, select, textarea { padding:9px; border:1px solid #bbb; border-radius:5px; font:inherit; }
+.products { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px,1fr)); gap:15px; }
+.product { background:#fff; padding:12px; text-align:center; border-radius:10px; box-shadow:0 2px 8px #ddd; display:flex; flex-direction:column; gap:6px; }
+.product img { width:100%; height:130px; object-fit:contain; }
+.product h3 { font-size:15px; }
+.product select { padding:5px; }
+.product button { margin-top:auto; }
+button { background:#151515; color:#fff; border:none; padding:9px 14px; cursor:pointer; border-radius:5px; transition:.2s; }
+button:hover { background:orange; color:#000; }
+.box { background:#fff; padding:20px; border-radius:10px; }
+.item { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #ddd; }
+.row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+dialog { margin:auto; border:none; border-radius:10px; padding:22px; width:min(92%,380px); }
+dialog::backdrop { background:rgba(0,0,0,.6); }
+dialog input, dialog select, dialog textarea { width:100%; margin-top:10px; }
+.error { color:#b00020; min-height:22px; }
+#toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#151515; color:#fff; padding:10px 18px; border-radius:5px; display:none; }
+footer { background:#151515; color:#fff; text-align:center; padding:18px; margin-top:40px; }
+.cart-info { display:flex; align-items:center; gap:15px; }
+.cart-info img { width:60px; height:60px; object-fit:contain; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧢 RALPH CAPS FOR MEN</h1>
+  <p>Your Style, Your Cap!</p>
+</header>
+
+<nav>
+  <a href="#classic">Classic Caps</a>
+  <a href="#fitted">Fitted Caps</a>
+  <a href="#nike">Nike Caps</a>
+  <a href="#cart">My Cart (<span id="count">0</span>)</a>
+  <a href="#about">About</a>
+  <a href="#" id="loginLink">Login</a>
+</nav>
+
+<main>
+  <section class="tools" aria-label="Search and filter">
+    <input id="search" type="search" placeholder="Search caps...">
+    <select id="category" aria-label="Category">
+      <option value="all">All caps</option>
+      <option value="classic">Classic</option>
+      <option value="fitted">Fitted</option>
+      <option value="nike">Nike</option>
+    </select>
+    <select id="sort" aria-label="Sort">
+      <option value="">Sort by</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+    </select>
+  </section>
+  <p id="noResult" style="text-align:center" hidden>No caps found. Try another word.</p>
+
+  <section id="classic">
+    <h2>CLASSIC COLLECTION</h2>
+    <div class="products" id="classicList"></div>
+  </section>
+
+  <section id="fitted">
+    <h2>LA FITTED CAPS</h2>
+    <div class="products" id="fittedList"></div>
+  </section>
+
+  <section id="nike">
+    <h2>NIKE CAPS</h2>
+    <div class="products" id="nikeList"></div>
+  </section>
+
+  <section id="cart">
+    <div class="box">
+      <h2>🛒 MY SHOPPING CART</h2>
+      <div id="cartItems"></div>
+      <div class="row">
+        <input id="promo" placeholder="Promo code (RALPH10)">
+        <button onclick="applyPromo()">Apply</button>
+      </div>
+      <p id="discount"></p>
+      <h3>Total: ₱<span id="total">0</span></h3>
+      <div class="row">
+        <button onclick="checkout()">Checkout</button>
+        <button onclick="clearCart()">Clear Cart</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="box">
+      <h2>ABOUT OUR SHOP</h2>
+      <p>Ralph Caps for Men sells affordable classic, fitted and Nike caps for students and young men. You can choose your fitted cap size and use a promo code.</p>
+    </div>
+  </section>
+</main>
+
+<footer><p>© 2026 RALPH CAPS FOR MEN | All Rights Reserved</p></footer>
+
+<dialog id="loginBox">
+  <form id="loginForm" novalidate>
+    <h3>Login or Register</h3>
+    <input id="user" placeholder="Username (at least 3 characters)">
+    <input id="pass" type="password" placeholder="Password (at least 6 characters)">
+    <p class="error" id="loginError"></p>
+    <button>Continue</button>
+    <button type="button" onclick="loginBox.close()">Cancel</button>
+    <p><small>New username = new account. Demo only.</small></p>
+  </form>
+</dialog>
+
+<dialog id="orderBox">
+  <form id="orderForm" novalidate>
+    <h3>Checkout</h3>
+    <input id="fullName" placeholder="Full name">
+    <input id="phone" placeholder="Mobile (09XXXXXXXXX)">
+    <textarea id="address" placeholder="Complete address"></textarea>
+    <select id="payment">
+      <option>Cash on Delivery</option>
+      <option>GCash (demo)</option>
+    </select>
+    <p class="error" id="orderError"></p>
+    <button>Place Order</button>
+    <button type="button" onclick="orderBox.close()">Cancel</button>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+// 1. PRODUCT LIST: name, price, category, color, photo file
+const products = [
+  ["Classic Black Cap",300,"classic","#222","black caps.jpg"],
+  ["Classic White Cap",300,"classic","#eee","classic white cap.jpg"],
+  ["Classic Navy Blue Cap",320,"classic","#1f2f5c","navi blue cap.jpg"],
+  ["Classic Khaki Cap",380,"classic","#bda67a","khaki cap.jpg"],
+  ["Classic Red Cap",300,"classic","#b3202a","classic red caps.jpg"],
+  ["LA Fitted Black Cap",400,"fitted","#111","la fitted caps black.jpg"],
+  ["LA Fitted Sky Blue",400,"fitted","#777","fitted sky blue.jpg"],
+  ["LA Fitted Brown Cap",400,"fitted","#14224a","fitted brown cap.jpg"],
+  ["LA Fitted Dark Green Cap",560,"fitted","#245c3a","fitted dark green.jpg"],
+  ["LA Fitted White Cap",570,"fitted","#6b1d2a","LA white fitted cap.jpg"],
+  ["Nike Black Cap",450,"nike","#222","nike clack.jpg"],
+  ["Nike White Cap",450,"nike","#eee","nike white.jpg"],
+  ["Nike Navy Blue Cap",480,"nike","#1f2f5c","nike navy.jpg"],
+  ["Nike Grey Cap",480,"nike","#777","nike grey.jpg"],
+  ["Nike Red Cap",500,"nike","#b3202a","nike red.jpg"]
+].map(([name,price,category,color,photo], id) => ({id,name,price,category,color,photo}));
+
+const $ = id => document.getElementById(id);
+let cart = JSON.parse(localStorage.getItem("ralphCart") || "[]");
+let currentUser = localStorage.getItem("ralphUser");
+let discountRate = 0;
+
+// Simple drawing used when a photo file is not found
+function drawing(color) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><path d="M20 55C20 5 90 5 90 55Z" fill="${color}" stroke="#555"/><path d="M60 55H112Q110 70 70 62Z" fill="${color}" stroke="#555"/></svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+
+// 2. SHOW PRODUCTS (with search, filter and sort)
+function showProducts() {
+  const word = $("search").value.toLowerCase().trim();
+  const category = $("category").value;
+  let list = products.filter(p => p.name.toLowerCase().includes(word) && (category === "all" || p.category === category));
+  if ($("sort").value === "low") list.sort((a,b) => a.price - b.price);
+  if ($("sort").value === "high") list.sort((a,b) => b.price - a.price);
+
+  ["classic","fitted","nike"].forEach(type => {
+    const group = list.filter(p => p.category === type);
+    $(type).hidden = group.length === 0;
+    $(type + "List").innerHTML = group.map(p => `
+      <article class="product">
+        <img src="${p.photo}" alt="${p.name}" onerror="this.onerror=null;this.src=drawing('${p.color}')">
+        <h3>${p.name}</h3>
+        <strong>₱${p.price}</strong>
+        ${type === "fitted" ? `<select id="size${p.id}" aria-label="Size">
+          <option value="">Choose size</option><option>7</option><option>7 1/4</option><option>7 1/2</option></select>` : ""}
+        <button onclick="addToCart(${p.id})">Add to Cart</button>
+      </article>`).join("");
+  });
+  $("noResult").hidden = list.length > 0;
+}
+
+// 3. CART
+function addToCart(id) {
+  const p = products[id];
+  let name = p.name;
+  if (p.category === "fitted") {
+    const size = $("size" + id).value;
+    if (!size) return toast("Please choose a size first.");
+    name += " (Size " + size + ")";
+  }
+  const found = cart.find(item => item.name === name);
+  if (found) found.quantity++;
+  else cart.push({name, price:p.price, quantity:1});
+  showCart();
+  toast(name + " added to cart");
+}
+
+function showCart() {
+  $("cartItems").innerHTML = cart.map((item,i) => {
+    // find the product to get its picture (fitted names also have a size)
+    const p = products.find(p => item.name === p.name || item.name.startsWith(p.name + " ("));
+    const picture = p ? `<img src="${p.photo}" alt="${p.name}" onerror="this.onerror=null;this.src=drawing('${p.color}')">` : "";
+    return `
+    <div class="item">
+      <div class="cart-info">
+      <span><strong>${item.name}</strong><br>₱${item.price} × ${item.quantity} = ₱${item.price * item.quantity}</span>
+        ${picture}
+      </div>
+      <span>
+        <button onclick="changeQuantity(${i},-1)">−</button>
+        <button onclick="changeQuantity(${i},1)">+</button>
+        <button onclick="changeQuantity(${i},-${item.quantity})">Remove</button>
+      </span>
+    </div>`;
+  }).join("") || "Your cart is empty.";
+
+  const subtotal = cart.reduce((sum,item) => sum + item.price * item.quantity, 0);
+  const less = Math.round(subtotal * discountRate);
+  $("discount").textContent = less ? "Discount: −₱" + less : "";
+  $("total").textContent = subtotal - less;
+  $("count").textContent = cart.reduce((sum,item) => sum + item.quantity, 0);
+  localStorage.setItem("ralphCart", JSON.stringify(cart));
+}
+
+function changeQuantity(i, amount) {
+  cart[i].quantity += amount;
+  if (cart[i].quantity <= 0) cart.splice(i,1);
+  showCart();
+}
+
+function clearCart() { cart = []; showCart(); }
+
+function applyPromo() {
+  const ok = $("promo").value.trim().toUpperCase() === "RALPH10";
+  discountRate = ok ? 0.10 : 0;
+  showCart();
+  toast(ok ? "10% discount applied" : "Invalid promo code");
+}
+
+// 4. LOGIN
+function showUser() {
+  $("loginLink").textContent = currentUser ? "Logout (" + currentUser + ")" : "Login";
+}
+
+$("loginLink").onclick = e => {
+  e.preventDefault();
+  if (!currentUser) return $("loginBox").showModal();
+  currentUser = null;
+  localStorage.removeItem("ralphUser");
+  showUser();
+};
+
+$("loginForm").onsubmit = e => {
+  e.preventDefault();
+  const user = $("user").value.trim(), pass = $("pass").value;
+  if (user.length < 3 || pass.length < 6) return $("loginError").textContent = "Username needs 3+ and password 6+ characters.";
+  const accounts = JSON.parse(localStorage.getItem("ralphAccounts") || "{}");
+  if (Object.hasOwn(accounts, user) && accounts[user] !== pass) return $("loginError").textContent = "Wrong password.";
+  accounts[user] = pass;
+  localStorage.setItem("ralphAccounts", JSON.stringify(accounts));
+  localStorage.setItem("ralphUser", user);
+  currentUser = user;
+  e.target.reset();
+  $("loginError").textContent = "";
+  $("loginBox").close();
+  showUser();
+  toast("Welcome, " + user + "!");
+};
+
+// 5. CHECKOUT with form validation
+function checkout() {
+  if (!cart.length) return toast("Your cart is empty!");
+  if (!currentUser) { toast("Please log in first."); return $("loginBox").showModal(); }
+  $("orderBox").showModal();
+}
+
+$("orderForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("fullName").value.trim();
+  let error = "";
+  if (name.length < 3) error = "Enter your full name.";
+  else if (!/^09\d{9}$/.test($("phone").value.trim())) error = "Mobile must be 11 digits starting with 09.";
+  else if ($("address").value.trim().length < 10) error = "Enter your complete address.";
+  $("orderError").textContent = error;
+  if (error) return;
+
+  const message = `Thank you, ${name}! Order #RC${Date.now().toString().slice(-6)}: ₱${$("total").textContent} via ${$("payment").value}.`;
+  $("orderBox").close();
+  e.target.reset();
+  discountRate = 0;
+  $("promo").value = "";
+  clearCart();
+  alert(message);
+};
+
+let timer;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").style.display = "block";
+  clearTimeout(timer);
+  timer = setTimeout(() => $("toast").style.display = "none", 2000);
+}
+
+$("search").oninput = $("category").onchange = $("sort").onchange = showProducts;
+showProducts();
+showCart();
+showUser();
+</script>
+</body>
+</html>
